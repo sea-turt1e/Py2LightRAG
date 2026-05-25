@@ -1,0 +1,119 @@
+questions:
+  # ────────────────────────────────────────────────
+  # type: where_used  (4問)
+  # ────────────────────────────────────────────────
+  - id: q01
+    type: where_used
+    text: "asyncio.Task はどこでインスタンス化される？ Task オブジェクトが生成される主要な関数・メソッドをすべて挙げてください。"
+    expected_sources:
+      - file: "tasks.py"
+        lines: "1-100"
+    rubric: "loop.create_task() / ensure_future() / TaskGroup.__aexit__ などインスタンス化箇所が複数特定できているか"
+
+  - id: q02
+    type: where_used
+    text: "asyncio.Event.set() メソッドはどこから呼ばれるか？ウェイターを起床させる仕組みも含めて説明してください。"
+    expected_sources:
+      - file: "locks.py"
+        lines: "1-200"
+    rubric: "Event.set() → waiter Future に結果をセット → コールバック起床 の流れが説明できているか"
+
+  - id: q03
+    type: where_used
+    text: "BaseEventLoop.run_forever() の内部ループで呼ばれている主要なメソッドは何か？コールバックキューはどう処理されるか？"
+    expected_sources:
+      - file: "base_events.py"
+        lines: "500-700"
+    rubric: "_run_once() の呼び出しサイクルと _ready キューのコールバック処理が説明できているか"
+
+  - id: q04
+    type: where_used
+    text: "asyncio.Queue が空の状態で get() を呼んだとき、値が追加されるまでどのように待機するか？内部の getters リストの役割も含めて説明してください。"
+    expected_sources:
+      - file: "queues.py"
+        lines: "1-200"
+    rubric: "getters リストに Future を追加 → put() 時に Future に結果セット → await で再開 の仕組みが説明できているか"
+
+  # ────────────────────────────────────────────────
+  # type: design_intent  (4問)
+  # ────────────────────────────────────────────────
+  - id: q05
+    type: design_intent
+    text: "Future と Task の責務分担はどのように設計されているか？継承関係と各クラスの役割を説明してください。"
+    expected_sources:
+      - file: "futures.py"
+        lines: "1-200"
+      - file: "tasks.py"
+        lines: "1-200"
+    rubric: "Future=状態管理・コールバック管理、Task=コルーチン駆動の分担と Task が Future を継承する理由が説明できているか"
+
+  - id: q06
+    type: design_intent
+    text: "asyncio における Transport と Protocol の関係を説明してください。なぜ2つに分離されているのか、設計意図も含めて答えてください。"
+    expected_sources:
+      - file: "transports.py"
+        lines: "1-100"
+      - file: "protocols.py"
+        lines: "1-50"
+    rubric: "Transport=バイト転送担当、Protocol=データ解釈担当の分離とその設計意図が説明できているか"
+
+  - id: q07
+    type: design_intent
+    text: "asyncio のキャンセル機構はどのように設計されているか？CancelledError の伝播の仕組みを、Task.cancel() から始めて説明してください。"
+    expected_sources:
+      - file: "tasks.py"
+        lines: "1-200"
+      - file: "futures.py"
+        lines: "1-100"
+    rubric: "Task.cancel() → CancelledError を throw → except で catch/再 raise の連鎖が説明できているか"
+
+  - id: q08
+    type: design_intent
+    text: "asyncio.Semaphore と asyncio.Lock の実装上の違いはどこにあるか？Semaphore が Lock を一般化したものである根拠を説明してください。"
+    expected_sources:
+      - file: "locks.py"
+        lines: "1-300"
+    rubric: "Semaphore の _value カウンタと Lock が Semaphore(1) に相当する関係が説明できているか"
+
+  # ────────────────────────────────────────────────
+  # type: reading_guide  (4問)
+  # ────────────────────────────────────────────────
+  - id: q09
+    type: reading_guide
+    text: "asyncio.run() からコルーチンが実際に実行されるまでの呼び出し経路を追って説明してください。どのクラスのどのメソッドを経由するかを順番に答えてください。"
+    expected_sources:
+      - file: "runners.py"
+        lines: "1-100"
+      - file: "base_events.py"
+        lines: "1-200"
+      - file: "tasks.py"
+        lines: "1-100"
+    rubric: "run() → Runner.run() → loop.run_until_complete() → Task 生成 → Task.__step() の呼び出し経路が説明できているか"
+
+  - id: q10
+    type: reading_guide
+    text: "asyncio でソケット I/O の読み取りが完了したとき、コールバックが呼ばれるまでの流れを追って説明してください。セレクタとイベントループの関係も含めてください。"
+    expected_sources:
+      - file: "selector_events.py"
+        lines: "1-300"
+      - file: "base_events.py"
+        lines: "1-200"
+    rubric: "selector.select() → ハンドル取得 → _run_once() でコールバック実行 の流れが説明できているか"
+
+  - id: q11
+    type: reading_guide
+    text: "asyncio.gather() を使って複数のコルーチンを並行実行するとき、内部でどのように Task が管理されるか説明してください。例外が発生したときの挙動も含めてください。"
+    expected_sources:
+      - file: "tasks.py"
+        lines: "1-300"
+    rubric: "gather → 各コルーチンを Task 化 → _GatheringFuture で状態管理 → return_exceptions の挙動が説明できているか"
+
+  - id: q12
+    type: reading_guide
+    text: "asyncio.timeout() / asyncio.wait_for() の実装を追ってください。タイムアウト発生時にキャンセルはどのように伝播するか？"
+    expected_sources:
+      - file: "timeouts.py"
+        lines: "1-100"
+      - file: "tasks.py"
+        lines: "1-100"
+    rubric: "Timeout コンテキストマネージャが Task.cancel() を呼ぶ → CancelledError をキャッチして TimeoutError に変換 の流れが説明できているか"

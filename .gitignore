@@ -216,3 +216,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project data (large, auto-generated)
+data/raw/
+data/lightrag/
+data/chroma/
+data/ast_chunks/
+reports/*.md
+reports/*.html
+
+# Jupyter
+notebooks/.ipynb_checkpoints/
+
+# myself
+*.DS_Store
